@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Onigiri · C · Dia / Surf</title>
+<style>
+  :root {
+    --bg: #f4f4f2; --glass: rgba(255,255,255,.72); --card: #ffffff; --text: #131313; --muted: #6e6e6e; --faint: #a8a8a8;
+    --line: rgba(0,0,0,.07); --hover: rgba(0,0,0,.04); --me: #131313; --meText: #fff; --them: #f1f1ef;
+    --shadow: 0 2px 8px rgba(0,0,0,.04), 0 24px 60px rgba(0,0,0,.07); --green:#2c9a58; --amber:#c27b12;
+  }
+  [data-theme=dark] {
+    --bg: #0c0c0c; --glass: rgba(28,28,28,.72); --card: #161616; --text: #f3f3f3; --muted: #9a9a9a; --faint: #5f5f5f;
+    --line: rgba(255,255,255,.07); --hover: rgba(255,255,255,.05); --me: #f3f3f3; --meText: #111; --them: #222;
+    --shadow: 0 2px 8px rgba(0,0,0,.4), 0 24px 60px rgba(0,0,0,.45); --green:#5fd391; --amber:#f2b345;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(1000px 500px at 50% -200px, var(--hover), transparent); }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* pílula flutuante */
+  .pill { position: sticky; top: 14px; z-index: 5; margin: 14px auto 0; width: fit-content; display: flex; align-items: center; gap: 2px;
+    padding: 5px; border-radius: 99px; background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+  .pill img { width: 26px; height: 26px; margin: 0 6px 0 4px; }
+  .pill button { padding: 6px 14px; border-radius: 99px; color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .pill button:hover { color: var(--text); }
+  .pill button.on { background: var(--text); color: var(--bg); }
+  .pill .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #e5484d; color: #fff; font-size: 11px; display: grid; place-items: center; }
+  .pill .sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+  .pill .k { color: var(--faint); font-size: 12px; }
+
+  .wrap { max-width: 1240px; margin: 28px auto; padding: 0 24px; display: grid; grid-template-columns: 300px 1fr 280px; gap: 18px; height: calc(100vh - 110px); }
+  .panel { background: var(--card); border-radius: 22px; box-shadow: 0 0 0 1px var(--line), var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+  .hello { padding: 22px 22px 12px; }
+  .hello h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; font-weight: 650; }
+  .hello p { margin: 2px 0 0; color: var(--muted); }
+  .list { padding: 6px 10px 10px; overflow: auto; }
+  .conv { display: flex; gap: 11px; padding: 10px 12px; border-radius: 14px; align-items: center; }
+  .conv:hover { background: var(--hover); }
+  .conv.on { background: var(--hover); }
+  .av { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 650; font-size: 13px; flex-shrink: 0; background: var(--them); }
+  .conv .t { min-width: 0; flex: 1; }
+  .conv b { display: flex; font-weight: 600; } .conv b small { margin-left: auto; font-weight: 400; color: var(--faint); font-size: 12px; }
+  .conv span { display: block; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  .conv .new { width: 8px; height: 8px; border-radius: 50%; background: #e5484d; flex-shrink: 0; }
+
+  .chat-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .chat-head b { font-size: 16px; } .chat-head small { display: block; color: var(--muted); }
+  .chat-head .st { margin-left: auto; padding: 4px 10px; border-radius: 99px; background: var(--hover); font-size: 12.5px; color: var(--muted); }
+  .msgs { flex: 1; overflow: auto; padding: 22px 26px; display: flex; flex-direction: column; gap: 8px; }
+  .day { align-self: center; color: var(--faint); font-size: 12px; margin: 6px 0; }
+  .b { max-width: 62%; padding: 9px 14px; border-radius: 18px; }
+  .b.them { background: var(--them); align-self: flex-start; border-bottom-left-radius: 6px; }
+  .b.me { background: var(--me); color: var(--meText); align-self: flex-end; border-bottom-right-radius: 6px; }
+  .suggest { margin: 0 20px 10px; padding: 12px 14px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); display: flex; gap: 10px; align-items: flex-start; }
+  .suggest .ai { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; margin-bottom: 3px; }
+  .suggest p { margin: 0; }
+  .suggest .use { margin-left: auto; flex-shrink: 0; padding: 5px 12px; border-radius: 99px; background: var(--hover); font-weight: 500; font-size: 13px; }
+  .composer { margin: 0 20px 20px; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 99px; box-shadow: 0 0 0 1px var(--line); }
+  .composer input { flex: 1; border: 0; outline: 0; background: none; font: inherit; color: var(--text); }
+  .composer input::placeholder { color: var(--faint); }
+  .send { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--text); color: var(--bg); }
+
+  .side { padding: 22px; gap: 16px; }
+  .side h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+  .side .sub { color: var(--muted); margin-top: -12px; }
+  .kv { display: grid; gap: 10px; }
+  .kv div { display: flex; justify-content: space-between; gap: 10px; } .kv span { color: var(--muted); }
+  .score { padding: 14px; border-radius: 16px; background: var(--hover); }
+  .score b { font-size: 30px; letter-spacing: -.02em; } .score small { color: var(--muted); }
+  .bar { height: 6px; border-radius: 99px; background: var(--line); margin: 8px 0; overflow: hidden; } .bar i { display: block; height: 100%; width: 41%; background: var(--amber); border-radius: 99px; }
+  .quick { display: flex; gap: 8px; margin-top: auto; }
+  .quick button { flex: 1; padding: 9px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); font-weight: 500; }
+  .theme { position: fixed; right: 18px; top: 18px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--glass); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px var(--line); color: var(--muted); }
+</style>
+</head>
+<body>
+  <nav class="pill">
+    <img src="onigiri.png" alt="Onigiri" />
+    <button class="on">Conversas <span class="badge">2</span></button>
+    <button>Leads</button>
+    <button>Coleta</button>
+    <button>Automação</button>
+    <span class="sep"></span>
+    <button><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="k">⌘K</span></button>
+  </nav>
+  <button class="theme" onclick="t()" title="Tema"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+
+  <div class="wrap">
+    <section class="panel">
+      <div class="hello"><h1>Boa noite, Lucas</h1><p>2 respostas esperando você</p></div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <section class="panel">
+      <div class="chat-head">
+        <div class="av">CS</div>
+        <div><b>Clínica Sorriso Bom</b><small>(12) 99999-0002 · Dentista</small></div>
+        <span class="st">Contatado</span>
+      </div>
+      <div class="msgs">
+        <span class="day">Hoje</span>
+        <div class="b me">Oi! Aqui é o Lucas, vi a clínica de vocês no Google. Posso te fazer uma pergunta rápida?</div>
+        <div class="b them">oi, pode sim</div>
+        <div class="b them">quem é?</div>
+      </div>
+      <div class="suggest">
+        <div><div class="ai">✦ Sugestão da IA</div><p>Sou o Lucas, trabalho com sites pra negócios locais. Hoje a maioria dos pacientes chega como até vocês?</p></div>
+        <button class="use">Usar</button>
+      </div>
+      <div class="composer"><input placeholder="Mensagem para Clínica Sorriso Bom" /><button class="send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </section>
+
+    <section class="panel side">
+      <h2>Clínica Sorriso Bom</h2>
+      <div class="sub">Taubaté · ★ 4,8 (212)</div>
+      <div class="score"><small>Saúde do site</small><br /><b>41</b><small> / 100</small><div class="bar"><i></i></div><small>Lento no celular · WhatsApp escondido</small></div>
+      <div class="kv">
+        <div><span>Follow-up</span>Sexta</div>
+        <div><span>Valor</span>—</div>
+        <div><span>Origem</span>Google Maps</div>
+      </div>
+      <div class="quick"><button>Ligar</button><button>Site</button><button>Ficha</button></div>
+    </section>
+  </div>
+<script>
+const convs = [
+  ['CS','Clínica Sorriso Bom','quem é?','23:46',true,true],
+  ['PA','Studio Pilates Ana','pode me mandar mais info?','22:10',true],
+  ['FL','Pizzaria Forno a Lenha','Você: Fechado! Qual o melhor dia...','Ontem'],
+  ['PP','Pet Shop Patinhas','obrigada, vou ver com meu sócio','Seg'],
+  ['BZ','Barbearia do Zé','👍','Dom'],
+];
+document.getElementById('list').innerHTML = convs.map(([a,n,m,h,nw,on]) =>
+  `<div class="conv ${on?'on':''}"><div class="av">${a}</div><div class="t"><b>${n}<small>${h}</small></b><span>${m}</span></div>${nw?'<i class="new"></i>':''}</div>`).join('');
+function t(){ const h=document.documentElement; h.dataset.theme = h.dataset.theme==='dark'?'light':'dark'; }
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Onigiri · A · Arc</title>
+<style>
+  :root {
+    --bg: #ecebe8; --sheet: #ffffff; --text: #18181a; --muted: #75757b; --faint: #a3a3a8;
+    --line: rgba(0,0,0,.06); --hover: rgba(0,0,0,.045); --active: rgba(255,255,255,.75);
+    --chip: rgba(0,0,0,.05); --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 30px rgba(0,0,0,.06);
+    --blue:#3b6fe0; --amber:#c27b12; --violet:#7a5bd6; --green:#2c9a58; --red:#d4384b;
+  }
+  [data-theme=dark] {
+    --bg: #111112; --sheet: #1a1a1c; --text: #f1f1f2; --muted: #9a9aa0; --faint: #66666c;
+    --line: rgba(255,255,255,.06); --hover: rgba(255,255,255,.05); --active: rgba(255,255,255,.08);
+    --chip: rgba(255,255,255,.07); --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 40px rgba(0,0,0,.35);
+    --blue:#7aa2ff; --amber:#f2b345; --violet:#b39cff; --green:#5fd391; --red:#ff7a88;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; background: var(--bg); color: var(--text);
+    font: 13.5px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; display: flex; padding: 8px; gap: 8px; transition: background .25s; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* lateral: mistura com o fundo, como no Arc */
+  aside { width: 232px; flex-shrink: 0; display: flex; flex-direction: column; padding: 6px 4px; }
+  .who { display: flex; align-items: center; gap: 9px; padding: 4px 8px 12px; font-weight: 600; font-size: 14px; }
+  .who img { width: 26px; height: 26px; }
+  .cmd { display: flex; align-items: center; gap: 8px; margin: 0 4px 14px; padding: 8px 10px; border-radius: 10px;
+    background: var(--active); color: var(--muted); box-shadow: 0 0 0 1px var(--line); }
+  .cmd kbd { margin-left: auto; font: 11px/1 inherit; color: var(--faint); }
+  .nav button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; border-radius: 9px; color: var(--muted); }
+  .nav button:hover { background: var(--hover); color: var(--text); }
+  .nav button.on { background: var(--active); color: var(--text); font-weight: 550; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .nav .n { margin-left: auto; font-size: 11.5px; color: var(--faint); }
+  .nav .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-left: auto; }
+  .space { margin-top: 18px; padding: 0 12px 6px; font-size: 11.5px; color: var(--faint); }
+  .foot { margin-top: auto; display: flex; align-items: center; gap: 6px; padding: 8px; }
+  .status { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
+  .foot .icon { margin-left: auto; }
+  .icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--muted); }
+  .icon:hover { background: var(--hover); color: var(--text); }
+
+  /* folha flutuante */
+  main { flex: 1; min-width: 0; background: var(--sheet); border-radius: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 12px; padding: 18px 24px 10px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -.01em; }
+  .seg { display: flex; padding: 2px; border-radius: 9px; background: var(--chip); margin-left: 6px; }
+  .seg button { padding: 4px 10px; border-radius: 7px; color: var(--muted); font-size: 12.5px; }
+  .seg button.on { background: var(--sheet); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .grow { flex: 1; }
+  .ghost { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; color: var(--muted); }
+  .ghost:hover { background: var(--hover); color: var(--text); }
+  .primary { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; background: var(--text); color: var(--sheet); font-weight: 550; }
+  .filters { display: flex; gap: 6px; padding: 0 24px 14px; }
+  .filters button { padding: 4px 10px; border-radius: 99px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); font-size: 12.5px; }
+  .filters button.on { background: var(--chip); color: var(--text); box-shadow: none; }
+
+  .board { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 14px; padding: 4px 24px 24px; overflow: auto; }
+  .col h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .col h3 i { width: 8px; height: 8px; border-radius: 3px; }
+  .col h3 span { color: var(--faint); font-weight: 500; }
+  .card { padding: 12px 12px 10px; border-radius: 11px; background: var(--sheet); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.03);
+    margin-bottom: 8px; transition: transform .15s, box-shadow .15s; position: relative; }
+  .card:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px var(--line), 0 6px 18px rgba(0,0,0,.07); }
+  .card b { display: block; font-weight: 600; }
+  .card small { color: var(--muted); }
+  .meta { display: flex; align-items: center; gap: 6px; margin-top: 9px; font-size: 12px; color: var(--muted); }
+  .tag { padding: 1px 7px; border-radius: 6px; background: var(--chip); font-size: 11.5px; }
+  .tag.warn { color: var(--amber); background: color-mix(in srgb, var(--amber) 12%, transparent); }
+  .tag.ok { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); }
+  .card .act { position: absolute; top: 8px; right: 8px; display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+  .card:hover .act { opacity: 1; }
+  .card .act .icon { width: 24px; height: 24px; background: var(--sheet); }
+  .empty { display: grid; place-items: center; height: 86px; border-radius: 11px; border: 1.5px dashed var(--line); color: var(--faint); font-size: 12px; }
+
+  .theme-note { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); padding: 6px 12px; border-radius: 99px; background: var(--text); color: var(--sheet); font-size: 12px; }
+</style>
+</head>
+<body>
+  <aside>
+    <div class="who"><img src="onigiri.png" alt="" />Onigiri</div>
+    <div class="cmd"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar ou fazer algo<kbd>⌘K</kbd></div>
+    <nav class="nav">
+      <button class="on"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg>Leads<span class="n">24</span></button>
+      <button><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Conversas<span class="dot"></span></button>
+      <button><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2M11 8v6M8 11h6"/></svg>Coleta</button>
+      <button><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7Z"/></svg>Automação</button>
+    </nav>
+    <div class="space">Visões salvas</div>
+    <nav class="nav">
+      <button><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg>Follow-up hoje<span class="n">3</span></button>
+      <button><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Sem site<span class="n">9</span></button>
+    </nav>
+    <div class="foot">
+      <span class="status"><i></i>Robô e WhatsApp ok</span>
+      <button class="icon" onclick="t()" title="Tema"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+      <button class="icon" title="Ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <h1>Leads</h1>
+      <div class="seg"><button class="on">Quadro</button><button>Lista</button></div>
+      <div class="grow"></div>
+      <button class="ghost"><svg viewBox="0 0 24 24"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filtrar</button>
+      <button class="primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo</button>
+    </header>
+    <div class="filters">
+      <button class="on">Todos</button><button>Sem site</button><button>Só Instagram</button><button>Com resposta</button>
+    </div>
+    <section class="board" id="board"></section>
+  </main>
+
+<script>
+const cols = [
+  ['Novo', 'var(--blue)', [['Padaria Pão Dourado','Padaria · Taubaté','4,7','Sem site','warn'],['Studio Pilates Ana','Pilates · Taubaté','4,9','Só Instagram','warn'],['Ótica Visão Clara','Ótica · Pinda','4,5','Site lento','warn']]],
+  ['Contatado', 'var(--amber)', [['Clínica Sorriso Bom','Dentista · Taubaté','4,8','Respondeu','ok'],['Pizzaria Forno a Lenha','Pizzaria · Caçapava','4,6','Aguardando','']]],
+  ['Negociação', 'var(--violet)', [['Pet Shop Patinhas','Pet shop · Taubaté','4,7','Proposta enviada','ok']]],
+  ['Ganho', 'var(--green)', []],
+];
+const act = '<div class="act"><button class="icon" title="Conversar"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg></button><button class="icon" title="Mais"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button></div>';
+document.getElementById('board').innerHTML = cols.map(([name, color, items]) => `
+  <div class="col"><h3><i style="background:${color}"></i>${name}<span>${items.length}</span></h3>
+  ${items.length ? items.map(([n,c,r,tag,k]) => `<div class="card">${act}<b>${n}</b><small>${c}</small>
+    <div class="meta"><span>★ ${r}</span><span class="tag ${k}">${tag}</span></div></div>`).join('') : '<div class="empty">Solte um lead aqui</div>'}
+  </div>`).join('');
+function t(){ const h=document.documentElement; h.dataset.theme = h.dataset.theme==='dark'?'light':'dark'; }
+</script>
+</body>
+</html>

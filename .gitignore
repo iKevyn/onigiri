@@ -1,0 +1,16 @@
+node_modules/
+data/
+credentials/
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler/
+*.log
+*.db
+*.db-*
+.DS_Store
+*.app/
+build/icon.iconset/
+mac/app/.build/
+mac/build/

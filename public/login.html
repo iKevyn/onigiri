@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem('onigiri-theme') === 'dark' ? 'dark' : 'light'; }
+      catch (e) { document.documentElement.dataset.theme = 'light'; }
+    </script>
+    <meta name="robots" content="noindex" />
+    <title>Entrar · Onigiri</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=onigiri2" />
+    <link rel="icon" href="/favicon.ico?v=onigiri2" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=onigiri2" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/redesign.css" />
+    <style>
+      .auth {
+        min-height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+      }
+      .auth-card {
+        width: 100%;
+        max-width: 380px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px 24px 24px;
+        box-shadow: var(--shadow);
+      }
+      .auth-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .auth-brand .pet {
+        width: 44px;
+        height: 44px;
+      }
+      .auth-brand strong {
+        display: block;
+        font-size: 17px;
+      }
+      .auth-brand small {
+        color: var(--muted);
+      }
+      .auth h1 {
+        font-size: 20px;
+        margin-bottom: 4px;
+      }
+      .auth p.lead {
+        color: var(--muted);
+        margin-bottom: 18px;
+      }
+      .auth label {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+        margin: 12px 0 6px;
+      }
+      .auth input {
+        width: 100%;
+        height: 42px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--panel-2);
+        color: var(--text);
+        outline: none;
+      }
+      .auth input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .auth button {
+        width: 100%;
+        height: 44px;
+        margin-top: 20px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .auth button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .auth .error {
+        min-height: 20px;
+        margin-top: 12px;
+        color: var(--red);
+        font-size: 13px;
+      }
+      .auth .hint {
+        color: var(--muted-2);
+        font-size: 12px;
+        margin-top: 6px;
+      }
+      .auth button.theme-toggle {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 30px;
+        height: 30px;
+        margin: 0;
+        padding: 0;
+        background: var(--panel-2);
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="auth">
+      <div class="auth-card">
+        <button type="button" class="theme-toggle auth-theme" data-theme-toggle aria-label="Alternar tema claro/escuro" title="Tema claro/escuro"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        <div class="auth-brand">
+          <span class="pet" data-pet><img src="/mascot.png?v=onigiri2" alt="" /></span>
+          <div><strong>Onigiri</strong><small>Prospecção e conversas</small></div>
+        </div>
+
+        <form id="login" autocomplete="on">
+          <h1>Entrar</h1>
+          <p class="lead">Use o e-mail e a senha do seu acesso.</p>
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="username" required />
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+          <button type="submit">Entrar</button>
+          <div class="error" role="alert"></div>
+        </form>
+
+        <form id="setup" hidden>
+          <h1>Criar sua senha</h1>
+          <p class="lead">Acesso de <strong id="setup-email"></strong></p>
+          <input type="email" name="username" id="setup-username" autocomplete="username" hidden />
+          <label for="new-password">Nova senha</label>
+          <input id="new-password" type="password" autocomplete="new-password" required />
+          <label for="confirm-password">Repita a senha</label>
+          <input id="confirm-password" type="password" autocomplete="new-password" required />
+          <button type="submit">Salvar e entrar</button>
+          <div class="error" role="alert"></div>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      const post = (url, body) =>
+        fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(
+          async (r) => {
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(data.error || `Erro ${r.status}`);
+            return data;
+          }
+        );
+      const next = () => location.replace('/');
+
+      const token = new URLSearchParams(location.hash.slice(1)).get('convite');
+      const login = document.getElementById('login');
+      const setup = document.getElementById('setup');
+
+      if (token) {
+        login.hidden = true;
+        setup.hidden = false;
+        fetch(`/api/auth/setup/${encodeURIComponent(token)}`)
+          .then((r) => r.json().then((d) => (r.ok ? d : Promise.reject(new Error(d.error)))))
+          .then((u) => {
+            document.getElementById('setup-email').textContent = u.email;
+            document.getElementById('setup-username').value = u.email;
+          })
+          .catch(async () => {
+            // Convite já usado (ou vencido): o link continua servindo de atalho.
+            // Logado → vai direto pro painel; senão → tela de login normal.
+            const me = await fetch('/api/auth/me').catch(() => null);
+            if (me?.ok) return next();
+            history.replaceState(null, '', '/login.html');
+            setup.hidden = true;
+            login.hidden = false;
+            login.querySelector('.lead').textContent = 'Sua senha já foi criada. Entre com seu e-mail e senha.';
+          });
+      } else {
+        fetch('/api/auth/me').then((r) => r.ok && next());
+      }
+
+      login.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = login.querySelector('button');
+        const error = login.querySelector('.error');
+        error.textContent = '';
+        button.disabled = true;
+        try {
+          await post('/api/auth/login', { email: login.email.value, password: login.password.value });
+          next();
+        } catch (e) {
+          error.textContent = e.message;
+          button.disabled = false;
+        }
+      });
+
+      setup.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = setup.querySelector('button');
+        const error = setup.querySelector('.error');
+        const a = document.getElementById('new-password').value;
+        const b = document.getElementById('confirm-password').value;
+        error.textContent = '';
+        if (a !== b) return (error.textContent = 'As senhas não são iguais.');
+        button.disabled = true;
+        try {
+          await post('/api/auth/setup', { token, password: a });
+          history.replaceState(null, '', '/login.html');
+          next();
+        } catch (e) {
+          error.textContent = e.message;
+          button.disabled = false;
+        }
+      });
+    </script>
+    <script>
+      // Troca de tema com um círculo que se abre a partir do botão (View Transitions).
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-theme-toggle]');
+        if (!button) return;
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        const apply = () => {
+          root.dataset.theme = next;
+          try { localStorage.setItem('onigiri-theme', next); } catch (e) {}
+        };
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || still) return apply();
+        const r = button.getBoundingClientRect();
+        root.style.setProperty('--vt-x', `${r.left + r.width / 2}px`);
+        root.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
+        document.startViewTransition(apply);
+      });
+    </script>
+    <script src="/pet.js" defer></script>
+  </body>
+</html>

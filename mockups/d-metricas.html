@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Onigiri · Métricas (mockup)</title>
+<script>try{var t=localStorage.getItem('onigiri-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,100&family=Inter:wght@400..700&display=swap" />
+<style>
+:root{
+  --bg:#fafafa;--panel:#fff;--border-soft:#efefef;--text:#141414;--muted:#626262;--faint:#9a9a9a;
+  --hi-rgb:20 20 20;--them:#f2f2f0;--glass:rgb(255 255 255/.72);
+  /* as 3 cores */
+  --blue:#ffc400;--blue-rgb:255 196 0;--blue-ink:#9a6b00;   /* amarelo: em andamento */
+  --green:#00c853;--green-rgb:0 200 83;--green-ink:#00873a;  /* verde: deu certo */
+  --orange:#ff1f3d;--orange-rgb:255 31 61;--orange-ink:#e0102c; /* vermelho: atenção */
+  --lift:0 0 0 1px rgb(var(--hi-rgb)/.06),0 2px 8px rgb(0 0 0/.03),0 24px 60px rgb(0 0 0/.06);
+  --font-ui:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;
+  --font-display:Fraunces,'New York',ui-serif,Georgia,serif;
+  --r-lg:22px;
+}
+:root[data-theme=dark]{
+  --bg:#0b0b0b;--panel:#161616;--border-soft:#232323;--text:#f2f2f2;--muted:#a0a0a0;--faint:#686868;
+  --hi-rgb:255 255 255;--them:#232323;--glass:rgb(28 28 28/.72);
+  --blue:#ffd21f;--blue-rgb:255 210 31;--blue-ink:#ffd21f;
+  --green:#18e06a;--green-rgb:24 224 106;--green-ink:#2ee27a;
+  --orange:#ff3b52;--orange-rgb:255 59 82;--orange-ink:#ff5a6e;
+  --lift:0 0 0 1px rgb(255 255 255/.06),0 2px 8px rgb(0 0 0/.4),0 24px 60px rgb(0 0 0/.45);
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font-ui);font-size:14px;letter-spacing:-.003em;color:var(--text);background:var(--bg);
+  background-image:radial-gradient(1100px 520px at 50% -240px,rgb(var(--hi-rgb)/.05),transparent);min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.num,h1,h2,.big{font-family:var(--font-display);font-variation-settings:'SOFT' 100;font-weight:500}
+.blue{color:var(--blue-ink)}.green{color:var(--green-ink)}.orange{color:var(--orange-ink)}
+
+/* pílula */
+.pill{position:sticky;top:14px;z-index:20;display:flex;align-items:center;gap:2px;width:fit-content;max-width:calc(100% - 24px);
+  margin:14px auto 0;padding:5px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:var(--lift);overflow-x:auto}
+.pill .pet{width:30px;height:30px;display:grid;place-items:center;font-size:18px}
+.nav-item{padding:7px 13px;border-radius:999px;color:var(--muted);white-space:nowrap;font-weight:500}
+.nav-item:hover{color:var(--text);background:rgb(var(--hi-rgb)/.05)}
+.nav-item.on{color:var(--text);background:var(--panel);box-shadow:0 0 0 1px rgb(var(--hi-rgb)/.08),0 1px 3px rgb(0 0 0/.06)}
+.sep{width:1px;height:18px;background:rgb(var(--hi-rgb)/.12);margin:0 4px}
+.icon{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;color:var(--muted)}
+.icon:hover{background:rgb(var(--hi-rgb)/.06);color:var(--text)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+main{max-width:1180px;margin:0 auto;padding:34px 24px 80px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:40px;letter-spacing:-.02em;line-height:1}
+.sub{color:var(--muted);margin-top:8px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;padding:3px;border-radius:999px;background:var(--them);flex-wrap:wrap}
+.seg button{padding:6px 12px;border-radius:999px;color:var(--muted);font-weight:500;font-size:13px}
+.seg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgb(0 0 0/.08)}
+select{font:inherit;font-size:13px;font-weight:500;color:var(--text);background:var(--them);border:0;border-radius:999px;padding:7px 30px 7px 13px;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:14px}
+
+/* legenda das cores */
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:16px}
+.key span{display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:999px;display:inline-block;flex-shrink:0}
+.dot.b{background:var(--blue)}.dot.g{background:var(--green)}.dot.o{background:var(--orange)}
+
+.card{background:var(--panel);border-radius:var(--r-lg);box-shadow:var(--lift);padding:22px;min-width:0}
+.card h2{font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.card .hint{color:var(--muted);font-size:13px;margin-top:4px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.badge{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.badge.b{background:rgb(var(--blue-rgb)/.2);color:var(--blue-ink)}
+.badge.g{background:rgb(var(--green-rgb)/.16);color:var(--green-ink)}
+.badge.o{background:rgb(var(--orange-rgb)/.13);color:var(--orange-ink)}
+.grid{display:grid;gap:16px;margin-top:16px}
+.two{grid-template-columns:1.35fr 1fr}
+
+/* resumo */
+.summary{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;padding:24px 26px;margin-top:0}
+.summary .face{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;font-size:38px;background:rgb(var(--blue-rgb)/.25)}
+.summary p{font-family:var(--font-display);font-variation-settings:'SOFT' 100;font-size:22px;line-height:1.4;letter-spacing:-.01em}
+.summary p b{font-weight:600}
+.hl{padding:1px 8px;border-radius:8px;white-space:nowrap}
+.hl.b{background:rgb(var(--blue-rgb)/.28);color:var(--text)}
+.hl.g{background:var(--green);color:#fff}
+.hl.o{background:var(--orange);color:#fff}
+
+/* KPIs */
+.kpis{grid-template-columns:repeat(4,1fr)}
+.kpi{padding:20px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.kpi .label{color:var(--muted);font-size:13px;font-weight:500;display:flex;align-items:center;gap:9px}
+.kpi .num{font-size:44px;letter-spacing:-.03em;line-height:1.05;margin-top:12px}
+.kpi .num small{font-size:22px;color:var(--muted)}
+.kpi .foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.delta{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;display:inline-flex;gap:3px;align-items:center}
+.delta.up{color:var(--green-ink);background:rgb(var(--green-rgb)/.16)}
+.delta.down{color:var(--orange-ink);background:rgb(var(--orange-rgb)/.13)}
+.spark{width:100%;height:38px;margin-top:12px;display:block}
+.spark path{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.spark .area{fill:var(--c);opacity:.12;stroke:none}
+
+/* funil horizontal */
+.flow{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+.step .lab{display:flex;flex-direction:column}
+.step .lab b{font-size:14px}
+.step .lab span{font-size:12px;color:var(--muted)}
+.step .barline{display:flex;align-items:center;gap:12px}
+.step .bar{height:42px;border-radius:12px;background:var(--blue);display:flex;align-items:center;padding:0 14px;color:#1a1400;font-family:var(--font-display);font-variation-settings:'SOFT' 100;font-size:20px;font-weight:600;min-width:64px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.step.win .bar{background:var(--green)}
+.step.win .bar{color:#fff}:root[data-theme=dark] .step .bar{color:#0b0b0b}
+.drop{display:grid;grid-template-columns:150px 1fr;gap:16px;font-size:12.5px}
+.drop span{grid-column:2;color:var(--orange-ink);display:flex;align-items:center;gap:6px;padding-left:4px}
+.drop span::before{content:'';width:2px;height:16px;background:rgb(var(--orange-rgb)/.4);border-radius:2px}
+.flow-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--border-soft)}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--them);font-size:13px}
+.chip b{font-family:var(--font-display);font-variation-settings:'SOFT' 100;font-size:17px}
+
+/* donut */
+.donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.donut{width:150px;height:150px;flex-shrink:0;position:relative}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:16}
+.donut .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.donut .mid .big{font-size:30px;letter-spacing:-.02em;line-height:1}
+.donut .mid small{font-size:11.5px;color:var(--muted);display:block;margin-top:4px}
+.dl{display:flex;flex-direction:column;gap:12px;flex:1;min-width:150px}
+.dl div{display:flex;align-items:center;gap:10px;font-size:13px}
+.dl b{margin-left:auto;font-variant-numeric:tabular-nums}
+
+.sub-head{display:flex;gap:10px;align-items:center;margin:26px 0 16px;padding-top:20px;border-top:1px solid var(--border-soft)}
+.sub-head b{font-family:var(--font-display);font-variation-settings:'SOFT' 100;font-size:17px;font-weight:500}
+.sub-head .hint{margin-top:2px}
+#lost .row{grid-template-columns:minmax(150px,1.2fr) 1.6fr 40px}
+/* ranking */
+.tabs{margin-bottom:18px}
+.rank{display:flex;flex-direction:column;gap:14px;position:relative}
+.row{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 64px;gap:12px;align-items:center}
+.row .who{font-weight:600;min-width:0}
+.row .who span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .who small{display:block;color:var(--faint);font-weight:400;font-size:12px}
+.track{height:14px;border-radius:999px;background:rgb(var(--hi-rgb)/.06);position:relative}
+.fill{height:100%;border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.avg{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--text);opacity:.35;border-radius:2px}
+.row .pct{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.tip{margin-top:18px;padding:12px 14px;border-radius:14px;background:rgb(var(--green-rgb)/.12);font-size:13px;line-height:1.45;display:flex;gap:10px}
+.tip svg{color:var(--green-ink);margin-top:1px}
+
+/* velocidade */
+.speed{display:flex;flex-direction:column;gap:14px}
+.sp{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:baseline}
+.sp .t{color:var(--muted);font-size:13px}
+.sp .num{font-size:26px;letter-spacing:-.02em;text-align:right}
+.sp .num small{font-size:14px;color:var(--muted)}
+.sp .meter{grid-column:1/-1;height:8px;border-radius:999px;background:linear-gradient(90deg,rgb(var(--green-rgb)/.25),rgb(var(--blue-rgb)/.25),rgb(var(--orange-rgb)/.3));position:relative}
+.sp .meter i{position:absolute;top:50%;width:16px;height:16px;border-radius:999px;transform:translate(-50%,-50%);background:var(--c);border:3px solid var(--panel);box-shadow:0 1px 4px rgb(0 0 0/.25)}
+.sp .verdict{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--ink)}
+
+/* atenção */
+.list{display:flex;flex-direction:column;gap:8px}
+.lead{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:rgb(var(--c-rgb)/.1);border-left:4px solid var(--c)}
+.av{width:38px;height:38px;border-radius:999px;background:var(--panel);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--ink,var(--text));box-shadow:0 0 0 1px rgb(var(--hi-rgb)/.06)}
+.lead .nm{font-weight:600}
+.lead .why{color:var(--muted);font-size:12.5px;margin-top:2px}
+.go{font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--c);color:#fff;white-space:nowrap}
+.lead.b .go{color:#1a1400}:root[data-theme=dark] .go{color:#0b0b0b}
+
+/* heatmap */
+.heat{display:grid;grid-template-columns:34px repeat(12,1fr);gap:4px;font-size:11px;color:var(--faint)}
+.heat .c{aspect-ratio:1.4;border-radius:6px;background:rgb(var(--green-rgb)/var(--a,.06))}
+.heat .c.best{background:var(--green);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--green)}
+.heat .c:hover{outline:2px solid var(--text);outline-offset:1px}
+.heat .lab{display:flex;align-items:center}
+.heat .h{text-align:center}
+.scale{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:var(--muted)}
+.scale i.grad{height:8px;width:90px;border-radius:999px;background:linear-gradient(90deg,rgb(var(--green-rgb)/.08),var(--green))}
+
+/* atividade */
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%}
+.bars .o{background:rgb(var(--blue-rgb)/.55);border-radius:4px 4px 2px 2px}
+.bars .i{background:var(--green);border-radius:2px}
+.bars .b:hover .o{background:var(--blue)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+
+/* equipe */
+.people{display:flex;flex-direction:column;gap:16px}
+.person{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center}
+.person .av{--c:var(--text);width:34px;height:34px;background:var(--them)}
+.person .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;gap:8px}
+.person .top b{font-size:14px}
+.person .top span{color:var(--muted)}
+.stack{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgb(var(--hi-rgb)/.06)}
+.stack i{display:block;height:100%}
+
+.note{margin-top:28px;text-align:center;color:var(--faint);font-size:12px}
+
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media (max-width:560px){
+  main{padding:24px 16px 60px}h1{font-size:32px}.kpi .num{font-size:34px}
+  .summary{grid-template-columns:1fr}.summary p{font-size:19px}
+  .step,.drop{grid-template-columns:96px 1fr;gap:10px}.step .bar{font-size:16px;height:36px}
+  .row{grid-template-columns:1fr 1.1fr 54px}
+  #lost .row{grid-template-columns:1.3fr 1fr 30px}
+  .lead{grid-template-columns:38px 1fr}.lead .go{grid-column:2;justify-self:start}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-funnel" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v6l-4 2v-8Z"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+  <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.2M18 14.4A6 6 0 0 1 21 20"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+
+<nav class="pill" aria-label="Navegação">
+  <span class="pet" aria-hidden="true">🍙</span>
+  <button class="nav-item">Conversas</button>
+  <button class="nav-item">Leads</button>
+  <button class="nav-item on">Métricas</button>
+  <button class="nav-item">Coleta</button>
+  <button class="nav-item">Automação</button>
+  <span class="sep"></span>
+  <button class="icon" id="theme" aria-label="Alternar tema"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button>
+</nav>
+
+<main>
+  <div class="head">
+    <div>
+      <h1>Métricas</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="filters">
+      <div class="seg" id="period"><button data-d="7">7 dias</button><button data-d="30" class="on">30 dias</button><button data-d="90">90 dias</button></div>
+      <select id="number" aria-label="Número de WhatsApp"><option>Todos os números</option><option>Oficial</option><option>Comercial 2</option></select>
+    </div>
+  </div>
+
+  <div class="key">
+    <span><i class="dot b"></i>Em andamento</span>
+    <span><i class="dot g"></i>Deu certo</span>
+    <span><i class="dot o"></i>Precisa de atenção</span>
+  </div>
+
+  <section class="card summary" id="summary"></section>
+
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid two">
+    <div class="card">
+      <div class="card-head"><div>
+        <h2><span class="badge b"><svg class="i"><use href="#i-funnel"/></svg></span>Caminho até a venda</h2>
+        <p class="hint">De cada 100 leads, quantos chegam em cada etapa</p>
+      </div></div>
+      <div class="flow" id="flow"></div>
+      <div class="flow-foot" id="flowFoot"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div>
+        <h2><span class="badge g"><svg class="i"><use href="#i-pie"/></svg></span>Quem a gente contatou</h2>
+        <p class="hint">O que aconteceu depois da 1ª mensagem</p>
+      </div></div>
+      <div class="donut-wrap" id="donut"></div>
+      <div class="sub-head"><span class="badge o"><svg class="i"><use href="#i-bell"/></svg></span><div><b>Por que perdemos</b><p class="hint">Motivo marcado ao mover pra "perdido"</p></div></div>
+      <div class="rank" id="lost"></div>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <div class="card-head"><div>
+        <h2><span class="badge g"><svg class="i"><use href="#i-star"/></svg></span>O que mais responde</h2>
+        <p class="hint">% de leads que responderam a 1ª mensagem · a linha é a média</p>
+      </div></div>
+      <div class="seg tabs" id="rankTabs">
+        <button data-k="template" class="on">Mensagem</button><button data-k="fonte">De onde veio</button><button data-k="nicho">Nicho</button><button data-k="cidade">Cidade</button><button data-k="saude">Nota do site</button>
+      </div>
+      <div class="rank" id="rank"></div>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div>
+        <h2><span class="badge b"><svg class="i"><use href="#i-bolt"/></svg></span>Rapidez</h2>
+        <p class="hint">Mais à esquerda é melhor</p>
+      </div></div>
+      <div class="speed" id="speed"></div>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <div class="card-head"><div>
+        <h2><span class="badge o"><svg class="i"><use href="#i-bell"/></svg></span>Faça isso hoje</h2>
+        <p class="hint">Conversas paradas que ainda podem virar venda</p>
+      </div></div>
+      <div class="list" id="attention"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div>
+        <h2><span class="badge b"><svg class="i"><use href="#i-cal"/></svg></span>Melhor hora pra mandar</h2>
+        <p class="hint">Quanto mais forte, mais gente responde</p>
+      </div></div>
+      <div class="heat" id="heat"></div>
+      <div class="scale">poucas <i class="grad"></i> muitas · <i class="dot g"></i> <span id="heatBest"></span></div>
+    </div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <div class="card-head">
+        <div><h2><span class="badge b"><svg class="i"><use href="#i-bars"/></svg></span>Mensagens por dia</h2></div>
+        <div class="legend"><span><i class="dot b" style="opacity:.5"></i>Enviadas</span><span><i class="dot g"></i>Respostas</span></div>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2><span class="badge g"><svg class="i"><use href="#i-team"/></svg></span>Equipe</h2></div>
+        <div class="legend"><span><i class="dot g"></i>Fechou</span><span><i class="dot b"></i>Conversando</span><span><i class="dot o"></i>Parado</span></div>
+      </div>
+      <div class="people" id="team"></div>
+    </div>
+  </section>
+
+  <p class="note">Mockup com dados fictícios · Onigiri</p>
+</main>
+
+<script>
+let seed = 1;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const r = (a, b) => Math.round(a + rnd() * (b - a));
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => Math.round(n).toLocaleString('pt-BR');
+const ico = (id) => `<svg class="i"><use href="#i-${id}"/></svg>`;
+const C = { b: 'var(--blue)', g: 'var(--green)', o: 'var(--orange)' };
+const INK = { b: 'var(--blue-ink)', g: 'var(--green-ink)', o: 'var(--orange-ink)' };
+const RGB = { b: 'var(--blue-rgb)', g: 'var(--green-rgb)', o: 'var(--orange-rgb)' };
+
+function data(days) {
+  seed = days * 97 + ($('#number').selectedIndex + 1) * 13;
+  for (let i = 0; i < 5; i++) rnd();
+  const k = days / 30;
+  const novo = Math.round(r(380, 460) * k);
+  const contatado = Math.round(novo * (0.62 + rnd() * 0.08));
+  const respondeu = Math.round(contatado * (0.17 + rnd() * 0.06));
+  const negociacao = Math.round(respondeu * (0.42 + rnd() * 0.1));
+  const ganho = Math.max(1, Math.round(negociacao * (0.28 + rnd() * 0.1)));
+  const ticket = r(1800, 3400);
+  const spark = (n, base, v) => Array.from({ length: n }, (_, i) => base + Math.sin(i / 2.2) * v + rnd() * v + i * 0.4);
+  const aguardando = Math.round(contatado * 0.22);
+  const resp = r(14, 26);
+  return {
+    novo, contatado, respondeu, negociacao, ganho, ticket, aguardando,
+    semResp: contatado - respondeu - aguardando,
+    taxa: (respondeu / contatado) * 100,
+    lost: [['Achou caro', r(5, 9)], ['Já tem fornecedor', r(3, 7)], ['Sumiu na negociação', r(2, 6)], ['Pediu pra não chamar', r(1, 3)]],
+    kpis: [
+      { label: 'Mensagens enviadas', icon: 'send', c: 'b', val: fmt(contatado), d: r(4, 24), sub: 'leads contatados', spark: spark(14, 20, 8) },
+      { label: 'Responderam', icon: 'chat', c: 'b', val: ((respondeu / contatado) * 100).toFixed(0), unit: '%', d: r(1, 9), sub: `${respondeu} pessoas`, spark: spark(14, 18, 5) },
+      { label: 'Vendas fechadas', icon: 'trophy', c: 'g', val: ganho, d: r(8, 40), sub: 'R$ ' + fmt(ganho * ticket), spark: spark(14, 3, 3) },
+      { label: 'Tempo pra responder', icon: 'clock', c: 'o', val: resp, unit: ' min', d: r(6, 18), bad: true, sub: 'meta: até 10 min', spark: spark(14, 20, 6) },
+    ],
+    speed: [
+      { t: 'A gente responde o lead em', n: resp, u: 'min', pos: 0.62, c: 'o', v: 'Lento: meta é até 10 min' },
+      { t: 'O lead responde a gente em', n: r(2, 5), u: 'horas', pos: 0.35, c: 'b', v: 'Normal' },
+      { t: 'Do 1º contato até fechar', n: r(6, 10), u: 'dias', pos: 0.18, c: 'g', v: 'Rápido' },
+      { t: 'Leads sem follow-up', n: r(12, 30), u: '', pos: 0.8, c: 'o', v: 'Muitos esperando retorno' },
+    ],
+    rank: {
+      template: [['Sem site', 'mensagem "você ainda não tem site"', r(24, 31)], ['Site fraco', 'mensagem com nota do site', r(17, 23)], ['Site ok', 'mensagem de melhoria', r(8, 12)], ['Follow-up 3 dias', 'segunda tentativa', r(11, 16)]],
+      fonte: [['Chamou no WhatsApp', 'chegou sozinho', r(55, 70)], ['Google Maps', 'coleta', r(19, 26)], ['Empresa nova (CNPJ)', 'Receita', r(14, 22)], ['Busca de lojas', 'e-commerce', r(7, 12)]],
+      nicho: [['Clínica estética', '', r(24, 30)], ['Pet shop', '', r(17, 23)], ['Restaurante', '', r(14, 20)], ['Loja de roupa', '', r(10, 15)], ['Academia', '', r(6, 10)]],
+      cidade: [['São José dos Campos', 'SP', r(20, 27)], ['Taubaté', 'SP', r(16, 22)], ['Jacareí', 'SP', r(14, 19)], ['São Paulo', 'SP', r(6, 10)]],
+      saude: [['Nota 0 a 39', 'site muito ruim', r(25, 33)], ['Nota 40 a 69', 'site médio', r(16, 22)], ['Nota 70 a 100', 'site bom', r(6, 10)]],
+    },
+    attention: [
+      ['Bella Estética', 'Pediu orçamento há 4 dias e ninguém mandou', 'o', 'Mandar orçamento'],
+      ['Pet Mania SJC', 'Disse "manda mais info" há 2 dias', 'o', 'Responder'],
+      ['Studio Fit Taubaté', 'Teve reunião, falta o follow-up', 'b', 'Fazer follow-up'],
+      ['Cantina da Nonna', 'Mandou um áudio que ninguém ouviu', 'b', 'Ouvir áudio'],
+      ['Ótica Visão', 'Quase fechando, só falta o contrato', 'g', 'Enviar contrato'],
+    ],
+    team: [['Lucas', Math.ceil(ganho * 0.6), r(10, 18), r(3, 8)], ['Marina', Math.floor(ganho * 0.4) || 1, r(8, 14), r(5, 12)], ['Robô (automático)', 0, r(20, 40), r(10, 20)]],
+    bars: Array.from({ length: Math.min(days, 30) }, () => { const o = r(10, 60); return [o, Math.round(o * (0.15 + rnd() * 0.25))]; }),
+  };
+}
+
+function sparkSvg(v) {
+  const w = 200, h = 38, max = Math.max(...v), min = Math.min(...v);
+  const pts = v.map((y, i) => [(i / (v.length - 1)) * w, h - 3 - ((y - min) / (max - min || 1)) * (h - 6)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="area" d="${d} L${w} ${h} L0 ${h}Z"/><path d="${d}"/></svg>`;
+}
+
+function render(days) {
+  const D = data(days);
+  const periodo = days === 7 ? 'nesta semana' : days === 30 ? 'neste mês' : 'nos últimos 3 meses';
+  $('#sub').textContent = `Últimos ${days} dias, comparado com os ${days} dias anteriores`;
+
+  $('#summary').innerHTML = `<div class="face">🍙</div>
+    <p>${periodo[0].toUpperCase() + periodo.slice(1)} vocês falaram com <span class="hl b">${fmt(D.contatado)} leads</span>,
+    <span class="hl b">${D.respondeu} responderam</span> e <span class="hl g">${D.ganho} viraram venda</span> (R$ ${fmt(D.ganho * D.ticket)}).
+    Pra vender mais: <span class="hl o">responder mais rápido</span> e chamar os <span class="hl o">${D.speed[3].n} leads sem follow-up</span>.</p>`;
+
+  $('#kpis').innerHTML = D.kpis.map((k) => {
+    const good = !k.bad;
+    return `<div class="card kpi" style="--c:${C[k.c]}">
+      <div class="label"><span class="badge ${k.c}">${ico(k.icon)}</span>${k.label}</div>
+      <div class="num">${k.val}${k.unit ? `<small>${k.unit}</small>` : ''}</div>
+      <div class="foot"><span class="delta ${good ? 'up' : 'down'}">${ico(good ? 'up' : 'up')}${k.d}%</span><span>${k.sub}</span></div>
+      ${sparkSvg(k.spark)}</div>`;
+  }).join('');
+
+  const steps = [['Leads novos', D.novo, 'entraram no Onigiri'], ['Contatados', D.contatado, 'receberam mensagem'], ['Responderam', D.respondeu, 'puxaram conversa'], ['Negociando', D.negociacao, 'pediram preço ou reunião'], ['Fecharam', D.ganho, 'viraram cliente']];
+  let html = '';
+  steps.forEach(([n, v, s], i) => {
+    if (i) {
+      const prev = steps[i - 1][1];
+      html += `<div class="drop"><span>${fmt(prev - v)} ficaram pelo caminho · ${Math.round((v / prev) * 100)}% seguiram</span></div>`;
+    }
+    const w = Math.max(9, Math.sqrt(v / D.novo) * 100);
+    html += `<div class="step ${i === 4 ? 'win' : ''}"><div class="lab"><b>${n}</b><span>${s}</span></div>
+      <div class="barline"><div class="bar" style="width:${w}%">${fmt(v)}</div></div></div>`;
+  });
+  $('#flow').innerHTML = html;
+  $('#flowFoot').innerHTML = `
+    <div class="chip"><i class="dot g"></i>De cada 100 contatados, <b>${((D.ganho / D.contatado) * 100).toFixed(1).replace('.', ',')}</b> compram</div>
+    <div class="chip"><i class="dot g"></i>Ticket médio <b>R$ ${fmt(D.ticket)}</b></div>`;
+
+  const parts = [['g', D.respondeu, 'Responderam'], ['b', D.aguardando, 'Ainda aguardando (menos de 3 dias)'], ['o', D.semResp, 'Não responderam']];
+  const R = 60, L = 2 * Math.PI * R;
+  let off = 0;
+  const arcs = parts.map(([c, v]) => {
+    const len = (v / D.contatado) * L;
+    const s = `<circle r="${R}" cx="75" cy="75" stroke="${C[c]}" stroke-dasharray="${Math.max(0, len - 3)} ${L}" stroke-dashoffset="${-off}" stroke-linecap="round"/>`;
+    off += len; return s;
+  }).join('');
+  $('#donut').innerHTML = `<div class="donut"><svg viewBox="0 0 150 150"><circle r="${R}" cx="75" cy="75" stroke="rgb(var(--hi-rgb)/.06)"/>${arcs}</svg>
+    <div class="mid"><div><div class="big green">${Math.round(D.taxa)}%</div><small>responderam</small></div></div></div>
+    <div class="dl">${parts.map(([c, v, l]) => `<div><i class="dot ${c}"></i>${l}<b>${fmt(v)}</b></div>`).join('')}</div>`;
+  const maxL = Math.max(...D.lost.map((x) => x[1]));
+  $('#lost').innerHTML = D.lost.map(([n, v]) => `<div class="row"><div class="who"><span>${n}</span></div>
+    <div class="track"><div class="fill" style="width:${(v / maxL) * 100}%;background:var(--orange)"></div></div><div class="pct orange">${v}</div></div>`).join('');
+
+  current = D; renderRank();
+
+  $('#speed').innerHTML = D.speed.map((s) => `<div class="sp" style="--c:${C[s.c]};--ink:${INK[s.c]}">
+    <span class="t">${s.t}</span><div class="num">${s.n}${s.u ? `<small> ${s.u}</small>` : ''}</div>
+    <div class="meter"><i style="left:${s.pos * 100}%"></i></div><span class="verdict">${s.v}</span></div>`).join('');
+
+  $('#attention').innerHTML = D.attention.map(([n, why, c, act]) =>
+    `<div class="lead ${c}" style="--c:${C[c]};--c-rgb:${RGB[c]};--ink:${INK[c]}"><div class="av">${n.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div>
+     <div><div class="nm">${n}</div><div class="why">${why}</div></div><button class="go">${act}</button></div>`).join('');
+
+  const dias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  let cells = [], best = { a: 0 };
+  dias.forEach((d, di) => {
+    for (let h = 0; h < 12; h++) {
+      const peak = Math.exp(-((h - 2.5) ** 2) / 6) + Math.exp(-((h - 8) ** 2) / 5) * 0.8;
+      const a = Math.min(0.95, (di > 4 ? 0.3 : 1) * peak * (0.55 + rnd() * 0.45));
+      cells.push({ d, h: 8 + h, a });
+      if (a > best.a) best = cells[cells.length - 1];
+    }
+  });
+  let hm = '<span></span>' + Array.from({ length: 12 }, (_, i) => `<span class="h">${i % 2 ? '' : 8 + i + 'h'}</span>`).join('');
+  dias.forEach((d, di) => {
+    hm += `<span class="lab">${d}</span>`;
+    cells.slice(di * 12, di * 12 + 12).forEach((c) => {
+      hm += `<span class="c ${c === best ? 'best' : ''}" style="--a:${(0.06 + c.a * 0.9).toFixed(2)}" title="${c.d} ${c.h}h · ${Math.round(c.a * 40)}% responderam"></span>`;
+    });
+  });
+  $('#heat').innerHTML = hm;
+  $('#heatBest').innerHTML = `melhor: <b>${best.d} às ${best.h}h</b>`;
+
+  const maxB = Math.max(...D.bars.map((b) => b[0]));
+  $('#bars').innerHTML = D.bars.map(([o, i]) =>
+    `<div class="b" title="${o} enviadas · ${i} respostas"><div class="o" style="height:${((o - i) / maxB) * 100}%"></div><div class="i" style="height:${(i / maxB) * 100}%"></div></div>`).join('');
+
+  $('#team').innerHTML = D.team.map(([n, g, conv, par]) => {
+    const tot = g + conv + par;
+    return `<div class="person"><div class="av">${n[0]}</div><div>
+      <div class="top"><b>${n}</b><span>${g ? `<b class="green">${g} vendas</b> · ` : ''}${tot} conversas</span></div>
+      <div class="stack"><i style="width:${(g / tot) * 100}%;background:var(--green)"></i><i style="width:${(conv / tot) * 100}%;background:var(--blue)"></i><i style="width:${(par / tot) * 100}%;background:var(--orange)"></i></div>
+    </div></div>`;
+  }).join('');
+}
+
+let current, rankKey = 'template', days = 30;
+function renderRank() {
+  const rows = [...current.rank[rankKey]].sort((a, b) => b[2] - a[2]);
+  const max = Math.max(...rows.map((x) => x[2])) * 1.08;
+  const avg = rows.reduce((s, x) => s + x[2], 0) / rows.length;
+  $('#rank').innerHTML = rows.map(([n, s, p]) => {
+    const c = p >= avg * 1.15 ? 'g' : p <= avg * 0.75 ? 'o' : 'b';
+    return `<div class="row"><div class="who"><span>${n}</span>${s ? `<small>${s}</small>` : ''}</div>
+     <div class="track"><div class="fill" style="width:${(p / max) * 100}%;background:${C[c]}"></div><i class="avg" style="left:${(avg / max) * 100}%"></i></div>
+     <div class="pct" style="color:${INK[c]}">${p}%</div></div>`;
+  }).join('');
+  const top = rows[0], low = rows[rows.length - 1];
+  $('#tip').innerHTML = `${ico('bulb')}<span><b>${top[0]}</b> responde ${(top[2] / low[2]).toFixed(1).replace('.', ',')}x mais que <b>${low[0]}</b>. Vale focar a coleta e as mensagens aí.</span>`;
+}
+
+$('#period').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#period button').forEach((x) => x.classList.toggle('on', x === b));
+  days = +b.dataset.d; render(days);
+});
+$('#number').addEventListener('change', () => render(days));
+$('#rankTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#rankTabs button').forEach((x) => x.classList.toggle('on', x === b));
+  rankKey = b.dataset.k; renderRank();
+});
+$('#theme').addEventListener('click', () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('onigiri-theme', root.dataset.theme); } catch (e) {}
+});
+render(30);
+</script>
+</body>
+</html>

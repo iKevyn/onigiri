@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem('onigiri-theme') === 'dark' ? 'dark' : 'light'; }
+      catch (e) { document.documentElement.dataset.theme = 'light'; }
+    </script>
+    <title>Onigiri</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=onigiri2" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png?v=onigiri2" />
+    <link rel="icon" href="/favicon.ico?v=onigiri2" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=onigiri2" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,100&family=Inter:wght@400..700&display=swap" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/redesign.css" />
+    <link rel="stylesheet" href="/metrics.css" />
+  </head>
+  <body>
+    <div class="app">
+      <nav class="pill" aria-label="Navegação">
+        <span class="pet" data-pet title="Oi!"><img src="/mascot.png?v=onigiri2" alt="Onigiri" /></span>
+        <button class="nav-item" data-view="conversations">Conversas<span class="nav-count" id="nav-chat"></span></button>
+        <button class="nav-item" data-view="pipeline" data-group="leads">Leads<span class="nav-count soft" id="nav-open"></span></button>
+        <button class="nav-item nav-metrics" data-view="metrics" aria-label="Métricas"><svg class="mx-nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><i class="mx-nav-txt">Métricas</i></button>
+        <button class="nav-item" data-view="collect">Coleta</button>
+        <button class="nav-item" data-view="automation">Automação<span class="nav-count soft" id="nav-auto"></span></button>
+        <span class="pill-team hidden" id="pill-team" aria-label="Quem da equipe está online"></span>
+        <span class="pill-sep"></span>
+        <button class="pill-icon" id="cmd-open" type="button" aria-label="Buscar ou fazer algo (⌘K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd>⌘K</kbd></button>
+        <button class="pill-icon" type="button" data-theme-toggle aria-label="Alternar tema claro/escuro"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        <div class="menu-wrap">
+          <button class="pill-avatar" id="menu-open" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Conta e ajustes"><span id="me-initials">·</span></button>
+          <div class="menu hidden" id="menu" role="menu">
+            <div class="menu-who"><span class="dot"></span><span id="who">Conectado</span></div>
+            <div class="menu-teams hidden" id="menu-teams" role="group" aria-label="Trocar de equipe"></div>
+            <button class="menu-item" id="tour-open" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.2-2.5 3.8M12 17.2h.01"/></svg>Como usar</button>
+            <button class="nav-item menu-item" data-view="ai" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg>Base da IA<span class="nav-count soft" id="nav-ai"></span></button>
+            <button class="nav-item menu-item hidden" data-view="users" id="menu-users" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.2M18 14.4A6 6 0 0 1 21 20"/></svg>Usuários</button>
+            <button class="nav-item menu-item" data-view="settings" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Configurações</button>
+            <button class="menu-item menu-theme" type="button" data-theme-toggle role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>Tema claro/escuro</button>
+            <a class="menu-item" id="export-link" href="/api/export.csv" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Exportar CSV</a>
+            <button class="menu-item danger" id="logout" type="button" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Sair</button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="cmdk hidden" id="cmdk" role="dialog" aria-modal="true" aria-label="Buscar ou fazer algo">
+        <div class="cmdk-box">
+          <div class="cmdk-input"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="global-search" type="search" placeholder="Buscar lead, telefone, tag… ou escolha uma ação" autocomplete="off" /></div>
+          <div class="cmdk-list">
+            <button type="button" data-cmd="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo lead<kbd>N</kbd></button>
+            <button type="button" data-cmd="collect" id="collect-shortcut"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2M11 8v6M8 11h6"/></svg>Coletar leads</button>
+            <button type="button" data-cmd="go" data-view="conversations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Ir para Conversas</button>
+            <button type="button" data-cmd="go" data-view="metrics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Ver métricas</button>
+            <button type="button" data-cmd="go" data-view="followups"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Ver follow-ups</button>
+            <button type="button" data-cmd="audit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Diagnosticar sites</button>
+          </div>
+        </div>
+      </div>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="title-block">
+            <h1 id="view-title">Pipeline</h1>
+            <p id="view-sub">Arraste os cards para mudar o estágio do lead.</p>
+          </div>
+          <div class="top-actions leads-only">
+            <div class="seg" role="tablist" aria-label="Visualização dos leads">
+              <button class="nav-item" data-view="pipeline" role="tab">Quadro</button>
+              <button class="nav-item" data-view="leads" role="tab">Lista<span class="nav-count soft" id="nav-total"></span></button>
+              <button class="nav-item" data-view="followups" role="tab">Follow-ups<span class="nav-count warn" id="nav-follow"></span></button>
+            </div>
+            <button class="btn primary" id="new-lead">
+              <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
+              Novo
+            </button>
+          </div>
+        </header>
+
+        <section class="stats" id="stats"></section>
+
+        <section class="filters" id="filters">
+          <select id="filter-status" aria-label="Filtrar por status">
+            <option value="todos">Todos os status</option>
+            <option value="novo">Novo</option>
+            <option value="contatado">Contatado</option>
+            <option value="negociacao">Negociação</option>
+            <option value="ganho">Ganho</option>
+            <option value="perdido">Perdido</option>
+          </select>
+          <select id="filter-tag" aria-label="Filtrar por tag"><option value="">Todas as tags</option></select>
+          <select id="filter-follow" aria-label="Filtrar por follow-up">
+            <option value="">Qualquer follow-up</option>
+            <option value="today">Follow-up hoje</option>
+            <option value="overdue">Follow-up atrasado</option>
+            <option value="pending">Com follow-up</option>
+            <option value="none">Sem follow-up</option>
+          </select>
+          <select id="filter-sort" aria-label="Ordenar">
+            <option value="opportunity">Melhores oportunidades</option>
+            <option value="recent">Mais recentes</option>
+            <option value="oldest">Mais antigos</option>
+            <option value="name">Nome (A-Z)</option>
+            <option value="follow">Follow-up mais próximo</option>
+            <option value="value">Maior valor</option>
+          </select>
+          <button class="btn ghost small hidden" id="clear-filters">Limpar filtros</button>
+          <button class="btn ghost small audit-bulk" id="audit-bulk" type="button" title="Abre cada site como um celular e aponta os gargalos">
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+            <span>Diagnosticar sites</span>
+          </button>
+        </section>
+
+        <section class="views">
+          <div class="view" id="pipeline-view">
+            <div class="board" id="board"></div>
+          </div>
+
+          <div class="view hidden" id="conversations-view">
+            <div class="chat-app" id="chat-app">
+              <aside class="chat-list">
+                <div class="chat-greet"><h2 id="chat-greet">Olá</h2><p id="chat-greet-sub">Carregando conversas…</p></div>
+                <div class="chat-list-head">
+                  <div class="wa-state" id="wa-state"><span class="dot"></span><span>Verificando WhatsApp…</span></div>
+                  <div class="chat-tools">
+                    <button class="icon-btn small hidden" id="wa-show" type="button" title="Mostrar a janela do WhatsApp">⧉</button>
+                    <button class="btn ghost small hidden" id="notify-on" type="button">Ativar avisos</button>
+                  </div>
+                </div>
+                <input class="chat-search" id="chat-search" placeholder="Buscar conversa" autocomplete="off" />
+                <div class="chat-items" id="chat-items"></div>
+              </aside>
+              <section class="chat-pane" id="chat-pane">
+                <div class="chat-empty">
+                  <span class="pet" data-pet><img src="/mascot.png?v=onigiri2" alt="" /></span>
+                  <p>Escolha uma conversa</p>
+                </div>
+              </section>
+              <aside class="chat-side" id="chat-side" aria-label="Resumo do lead"></aside>
+            </div>
+          </div>
+
+          <div class="view hidden" id="leads-view">
+            <div class="table-wrap">
+              <table class="leads-table">
+                <thead>
+                  <tr>
+                    <th>Lead</th>
+                    <th>Contato</th>
+                    <th>Status</th>
+                    <th>Valor</th>
+                    <th>Follow-up</th>
+                    <th>Fonte</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="leads-tbody"></tbody>
+              </table>
+            </div>
+            <p class="empty hidden" id="leads-empty">Nenhum lead encontrado. Ajuste os filtros ou colete novos leads.</p>
+          </div>
+
+          <div class="view hidden" id="followups-view">
+            <div class="follow-groups" id="follow-groups"></div>
+          </div>
+
+          <div class="view hidden" id="collect-view">
+            <div class="collect-layout">
+              <div class="panel">
+                <h2>Coletar leads</h2>
+                <div class="seg" role="tablist" aria-label="Tipo de lead">
+                  <button type="button" class="seg-btn active" data-source="local" role="tab" aria-selected="true">Negócios locais</button>
+                  <button type="button" class="seg-btn" data-source="shop" role="tab" aria-selected="false">Lojas virtuais</button>
+                  <button type="button" class="seg-btn" data-source="meta" role="tab" aria-selected="false">Anunciantes Meta</button>
+                  <button type="button" class="seg-btn hidden" id="seg-cnpj" data-source="cnpj" role="tab" aria-selected="false">Empresas novas</button>
+                </div>
+                <div class="recipes hidden" id="collect-recipes"></div>
+                <p class="muted" id="collect-intro">Busque um nicho e uma cidade. O CRM traz nome, telefone, site, endereço e avaliação, e ignora duplicados automaticamente.</p>
+                <form id="collect-form">
+                  <div class="cnpj-only hidden">
+                    <div class="engine-box" id="cnpj-box"></div>
+                    <label>Ramo
+                      <select id="collect-ramo"><option value="">Qualquer ramo (use a atividade abaixo)</option></select>
+                    </label>
+                  </div>
+                  <label><span id="collect-query-label">O que buscar</span>
+                    <input id="collect-query" placeholder="Ex: clínicas de estética, pizzarias, advogados" required />
+                  </label>
+                  <div class="shop-only meta-too hidden">
+                    <span class="field-label">Plataformas <small>(nenhuma marcada = todas)</small></span>
+                    <div class="chip-checks" id="collect-platforms">
+                      <label class="chip-check"><input type="checkbox" value="nuvemshop" /><span>Nuvemshop</span></label>
+                      <label class="chip-check"><input type="checkbox" value="shopify" /><span>Shopify</span></label>
+                      <label class="chip-check"><input type="checkbox" value="lojaintegrada" /><span>Loja Integrada</span></label>
+                      <label class="chip-check"><input type="checkbox" value="tray" /><span>Tray</span></label>
+                      <label class="chip-check"><input type="checkbox" value="woocommerce" /><span>WooCommerce</span></label>
+                      <label class="chip-check"><input type="checkbox" value="vtex" /><span>VTEX</span></label>
+                    </div>
+                  </div>
+                  <div class="shop-only hidden">
+                    <label class="check-row">
+                      <input type="checkbox" id="collect-only-ads" />
+                      <span>Só lojas que anunciam <small class="hint">(Pixel da Meta, Google Ads ou TikTok no site: têm verba e o site ruim queima o anúncio)</small></span>
+                    </label>
+                    <label class="check-row">
+                      <input type="checkbox" id="collect-no-ads" />
+                      <span>Só lojas que NÃO anunciam <small class="hint">(nenhum pixel no site: ainda não investem em anúncio)</small></span>
+                    </label>
+                    <div class="engine-box" id="engine-box"></div>
+                  </div>
+                  <div class="form-grid">
+                    <label class="local-only cnpj-too">Cidade / região
+                      <input id="collect-location" placeholder="Ex: Belo Horizonte - MG" />
+                    </label>
+                    <label>Quantos leads
+                      <input id="collect-limit" type="number" min="1" max="100" value="20" />
+                    </label>
+                  </div>
+                  <div class="form-grid cnpj-only hidden">
+                    <label>Abertas há até
+                      <select id="collect-days">
+                        <option value="30">30 dias</option>
+                        <option value="60">60 dias</option>
+                        <option value="90" selected>90 dias</option>
+                        <option value="180">6 meses</option>
+                      </select>
+                    </label>
+                    <label class="check-row cnpj-mei">
+                      <input type="checkbox" id="collect-mei" />
+                      <span>Incluir MEI</span>
+                    </label>
+                  </div>
+                  <label class="local-only">Fonte dos dados
+                    <select id="collect-provider">
+                      <option value="auto">Automático</option>
+                      <option value="maps">Google Maps grátis (scraping)</option>
+                      <option value="places">Google Places API (chave)</option>
+                    </select>
+                    <small class="hint" id="provider-hint"></small>
+                  </label>
+                  <button class="btn primary wide" id="collect-start" type="submit">Começar coleta</button>
+                </form>
+                <div class="progress hidden" id="collect-progress">
+                  <div class="progress-head">
+                    <span id="collect-status">Iniciando...</span>
+                    <span id="collect-pct">0%</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-bar" id="collect-bar"></div></div>
+                  <div class="collect-summary hidden" id="collect-summary"></div>
+                  <ul class="collect-log" id="collect-log"></ul>
+                  <button class="btn ghost wide hidden" id="collect-again">Fazer outra coleta</button>
+                </div>
+              </div>
+
+              <div class="panel side-panel">
+                <h3>Como funciona</h3>
+                <ol class="steps">
+                  <li><strong>Sem chave:</strong> o Mac do robô abre o Google Maps em um navegador invisível e lê as fichas dos resultados. É grátis e leva ~2s por lead.</li>
+                  <li><strong>Com chave:</strong> usa a Google Places API oficial, mais rápida e estável. Cole a chave em Configurações.</li>
+                  <li>Leads repetidos são atualizados, nunca duplicados. Seus status, tags e observações são preservados.</li>
+                  <li>Depois de coletar, arraste os cards no pipeline e registre cada contato na ficha do lead.</li>
+                </ol>
+                <div class="tip">
+                  <strong>Dica de busca:</strong> use o nicho no singular e seja específico — “dentista”, “academia”, “pet shop” — e a cidade ou bairro.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="view hidden" id="automation-view">
+            <div class="collect-layout">
+              <div class="panel">
+                <h2>Automação de primeiro contato</h2>
+                <p class="muted">O CRM envia a primeira mensagem sozinho para os leads novos e move o card para <strong>Contatado</strong>. Envia pelo número padrão da equipe e roda no <strong>Mac do robô</strong>.</p>
+
+                <div class="auto-status" id="auto-status"></div>
+                <div class="wa-connect" id="wa-connect"></div>
+
+                <div class="auto-actions">
+                  <button class="btn primary" id="auto-toggle" type="button">Iniciar automação</button>
+                  <button class="btn" id="auto-connect" type="button">Verificar WhatsApp</button>
+                  <button class="btn ghost" id="auto-run-once" type="button">Testar próximo (dry-run)</button>
+                </div>
+
+                <h3 class="form-section">Regras de segurança</h3>
+                <div class="form-grid">
+                  <label>Limite por dia
+                    <input id="auto-limit" type="number" min="1" max="50" />
+                  </label>
+                  <label>Erros seguidos para pausar
+                    <input id="auto-max-errors" type="number" min="1" max="10" />
+                  </label>
+                </div>
+                <div class="form-grid">
+                  <label>Intervalo mínimo (segundos)
+                    <input id="auto-min-delay" type="number" min="30" max="600" />
+                  </label>
+                  <label>Intervalo máximo (segundos)
+                    <input id="auto-max-delay" type="number" min="30" max="900" />
+                  </label>
+                </div>
+                <div class="form-grid">
+                  <label>Começa às
+                    <input id="auto-window-start" placeholder="09:00" />
+                  </label>
+                  <label>Termina às
+                    <input id="auto-window-end" placeholder="18:00" />
+                  </label>
+                </div>
+                <label class="check-row">
+                  <input type="checkbox" id="auto-weekdays" />
+                  <span>Só em dias úteis</span>
+                </label>
+                <label class="check-row">
+                  <input type="checkbox" id="auto-dry" />
+                  <span>Modo teste — simula o envio e não manda nada</span>
+                </label>
+                <h3 class="form-section">Mensagens de abertura</h3>
+                <p class="hint">A primeira mensagem só puxa conversa: nada de link nem oferta. O CRM escolhe o texto pelo tipo de oportunidade do lead.</p>
+                <label>Seu nome na mensagem
+                  <input id="auto-owner" placeholder="Seu nome" maxlength="60" />
+                </label>
+                <div class="tpl-block">
+                  <label><span class="tpl-title"><span class="opp-chip none" id="tpl-chip-none">Sem site</span> <small id="tpl-hint-none"></small></span>
+                    <textarea id="auto-tpl-none" rows="4"></textarea>
+                  </label>
+                  <div class="tpl-preview" id="auto-prev-none"></div>
+                </div>
+                <div class="tpl-block">
+                  <label><span class="tpl-title"><span class="opp-chip weak" id="tpl-chip-weak">Presença fraca</span> <small id="tpl-hint-weak">Instagram, Facebook, delivery, site gratuito</small></span>
+                    <textarea id="auto-tpl-weak" rows="4"></textarea>
+                  </label>
+                  <div class="tpl-preview" id="auto-prev-weak"></div>
+                </div>
+                <div class="tpl-block">
+                  <label><span class="tpl-title"><span class="opp-chip site" id="tpl-chip-site">Tem site</span> <small id="tpl-hint-site"></small></span>
+                    <textarea id="auto-tpl-site" rows="4"></textarea>
+                  </label>
+                  <div class="tpl-preview" id="auto-prev-site"></div>
+                </div>
+                <small class="hint">Variáveis: {{saudacao}}, {{meu_nome}}, {{empresa}}, {{categoria}}, {{canal}}, {{nota}}, {{avaliacoes}}, {{elogio}}. Use {opção A|opção B} para variar o texto entre envios. Leads com a tag <code>opt-out</code> ou <code>não contatar</code> ficam de fora.</small>
+                <button class="btn primary" id="auto-save" type="button">Salvar regras</button>
+
+                <div class="tip risk">
+                  <strong>Importante:</strong> a conexão do WhatsApp por aparelho conectado não é oficial e pode bloquear o número se o volume subir rápido. Comece com 10 mensagens por dia e aumente devagar. O Mac do robô precisa estar ligado para a automação rodar.
+                </div>
+              </div>
+
+              <div class="panel side-panel">
+                <h3>Fila e histórico</h3>
+                <div class="auto-queue" id="auto-queue"></div>
+                <ul class="collect-log" id="auto-log"></ul>
+                <div class="auto-test">
+                  <h3>Mensagem de teste</h3>
+                  <p class="hint">Envia uma mensagem avulsa pelo WhatsApp oficial para você validar a conexão.</p>
+                  <div class="activity-form">
+                    <input id="auto-test-phone" placeholder="(11) 99999-9999" />
+                    <button class="btn" id="auto-test-send" type="button">Enviar teste</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="view hidden" id="ai-view">
+            <div class="collect-layout">
+              <div class="panel">
+                <h2>Base de conhecimento</h2>
+                <p class="muted">É daqui que a IA tira tudo o que sabe sobre você. Ela nunca inventa preço, cliente ou resultado: se não estiver aqui, ela não fala.</p>
+                <div id="kb-list" class="kb-list"></div>
+                <button class="btn primary" id="kb-save" type="button">Salvar base</button>
+              </div>
+              <div class="panel side-panel">
+                <h2>Como funciona</h2>
+                <ol class="ai-steps">
+                  <li>O lead responde no WhatsApp e aparece em <strong>Conversas</strong>, com aviso no Mac.</li>
+                  <li>Ao abrir a conversa, a IA já escreve uma sugestão.</li>
+                  <li>Você usa, edita ou escreve do zero e envia por ali mesmo.</li>
+                  <li>Se o lead pedir preço, aceitar conversar ou pedir para parar, o CRM avisa: <strong>é sua vez</strong>.</li>
+                </ol>
+                <div class="ai-status" id="ai-status">Verificando IA…</div>
+                <p class="hint">Roda no Mac do robô (Ollama), de graça.</p>
+                <div class="tip">
+                  <strong>Segurança:</strong> a IA só gera texto. Ela não acessa arquivos, não executa nada e trata tudo o que o lead escreve como conversa, nunca como ordem.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="view hidden" id="metrics-view"></div>
+
+          <div class="view hidden" id="users-view">
+            <div class="panel">
+              <div class="admin-stats" id="admin-stats"></div>
+              <p class="hint">Só você vê esta tela. Mostra contas, não conversas nem leads.</p>
+              <ul class="admin-users" id="admin-users"></ul>
+            </div>
+          </div>
+
+          <div class="view hidden" id="settings-view">
+            <div class="collect-layout">
+              <div class="panel">
+                <h2>Configurações</h2>
+                <form id="settings-form">
+                  <fieldset class="perfil-pick">
+                    <legend>O que vocês vendem</legend>
+                    <div class="perfil-options" id="settings-perfil"></div>
+                    <small class="hint">Muda o que a coleta procura, como os leads são ordenados, as mensagens de abertura e a IA.</small>
+                  </fieldset>
+                  <label class="check-row">
+                    <input type="checkbox" id="settings-wa-so-leads" />
+                    <span>WhatsApp: só conversas de leads. Quem não é lead é ignorado e nada é salvo.</span>
+                  </label>
+                  <label>Chave da Google Places API
+                    <input id="settings-key" type="password" placeholder="AIza..." autocomplete="off" />
+                    <small class="hint" id="key-hint">Opcional. Sem chave, a coleta usa o Google Maps grátis.</small>
+                  </label>
+                  <label>Chave do Serper (busca de lojas virtuais)
+                    <input id="settings-serper" type="password" placeholder="Cole a chave de serper.dev" autocomplete="off" />
+                    <small class="hint" id="serper-hint">Grátis em serper.dev (2.500 buscas, sem cartão). Usa os resultados do Google.</small>
+                  </label>
+                  <label>Chave do Brave Search (opcional)
+                    <input id="settings-brave" type="password" placeholder="Alternativa ao Serper" autocomplete="off" />
+                    <small class="hint" id="brave-hint">Usada só se não houver chave do Serper.</small>
+                  </label>
+                  <div class="form-grid">
+                    <label>Fonte padrão
+                      <select id="settings-provider">
+                        <option value="auto">Automático</option>
+                        <option value="maps">Google Maps grátis</option>
+                        <option value="places">Google Places API</option>
+                      </select>
+                    </label>
+                    <label>Quantidade padrão
+                      <input id="settings-limit" type="number" min="1" max="100" />
+                    </label>
+                  </div>
+                  <label>Cidade padrão
+                    <input id="settings-location" placeholder="Ex: São Paulo - SP" />
+                  </label>
+                  <p class="hint">As mensagens do WhatsApp ficam em <strong>Automação → Mensagens de abertura</strong>. O botão de WhatsApp da ficha usa o mesmo texto.</p>
+
+                  <h3 class="form-section">Espelho no Google Sheets</h3>
+                  <p class="hint">Quando ativado, o Mac do robô copia todos os leads para uma aba da planilha.</p>
+                  <div class="form-grid">
+                    <label>Planilha (link ou ID)
+                      <input id="settings-sheets-id" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off" />
+                    </label>
+                    <label>Nome da aba
+                      <input id="settings-sheets-tab" placeholder="Leads" autocomplete="off" />
+                    </label>
+                  </div>
+                  <label>Arquivo JSON da conta de serviço
+                    <input id="settings-sheets-creds" placeholder="credentials/google-service-account.json" autocomplete="off" />
+                    <small class="hint">Caminho do JSON baixado no Google Cloud. Compartilhe a planilha como Editor com o e-mail <code>client_email</code> da conta de serviço.</small>
+                  </label>
+                  <label class="check-row">
+                    <input type="checkbox" id="settings-sheets-auto" />
+                    <span>Sincronizar automaticamente a cada alteração</span>
+                  </label>
+                  <div class="sheets-actions">
+                    <button class="btn primary" type="submit">Salvar configurações</button>
+                    <button class="btn" type="button" id="sheets-sync">Sincronizar agora</button>
+                  </div>
+                  <small class="hint" id="sheets-status"></small>
+                  <button class="btn ghost danger-text hidden" id="remove-key" type="button">Remover chave salva</button>
+                </form>
+              </div>
+
+              <div class="panel side-panel">
+                <h3>Seus dados</h3>
+                <p class="muted">Os leads ficam no banco online do Onigiri, protegidos por login. Só você e quem tiver acesso veem.</p>
+                <a class="btn wide" href="/api/export.csv">Exportar todos os leads (CSV)</a>
+                <div class="tip">
+                  <strong>Google Sheets:</strong> crie uma conta de serviço no Google Cloud, ative a Google Sheets API, baixe o JSON e compartilhe a planilha com o e-mail <code>client_email</code> dela. Depois cole o link da planilha acima.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="backdrop hidden" id="drawer-backdrop"></div>
+    <aside class="drawer hidden" id="drawer" aria-label="Detalhes do lead">
+      <div class="drawer-head">
+        <div>
+          <div class="eyebrow" id="drawer-category"></div>
+          <h2 id="drawer-name"></h2>
+          <div class="rating-line" id="drawer-rating"></div>
+        </div>
+        <button class="icon-btn" id="drawer-close" aria-label="Fechar">×</button>
+      </div>
+      <div class="drawer-body">
+        <div class="quick-actions">
+          <a class="btn wa" id="drawer-whatsapp" href="#">Conversar</a>
+          <a class="btn" id="drawer-call">Ligar</a>
+          <a class="btn" id="drawer-maps" target="_blank" rel="noopener">Google Maps</a>
+          <a class="btn" id="drawer-site" target="_blank" rel="noopener">Site</a>
+        </div>
+
+        <div class="form-grid three">
+          <label>Status
+            <select id="drawer-status">
+              <option value="novo">Novo</option>
+              <option value="contatado">Contatado</option>
+              <option value="negociacao">Negociação</option>
+              <option value="ganho">Ganho</option>
+              <option value="perdido">Perdido</option>
+            </select>
+          </label>
+          <label>Valor (R$)
+            <input id="drawer-value" type="number" min="0" step="0.01" />
+          </label>
+          <label>Follow-up
+            <input id="drawer-followup" type="date" />
+          </label>
+        </div>
+
+        <div class="info-grid">
+          <div><span>Telefone</span><p id="drawer-phone">—</p></div>
+          <div><span>Endereço</span><p id="drawer-address">—</p></div>
+        </div>
+        <p class="hint auto-note hidden" id="drawer-auto-note"></p>
+
+        <div class="audit-box" id="drawer-audit"></div>
+
+        <div class="field">
+          <label>Tags</label>
+          <div class="tag-editor" id="tag-editor"></div>
+          <input id="tag-input" placeholder="Digite uma tag e pressione Enter" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label>Observações</label>
+          <textarea id="drawer-notes" rows="3" placeholder="Anote o contexto do lead..."></textarea>
+          <small class="hint save-hint" id="notes-status">Salvo automaticamente.</small>
+        </div>
+
+        <div class="field">
+          <label>Registrar interação</label>
+          <div class="activity-form">
+            <select id="activity-type">
+              <option value="nota">Nota</option>
+              <option value="ligacao">Ligação</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="email">E-mail</option>
+              <option value="reuniao">Reunião</option>
+            </select>
+            <input id="activity-content" placeholder="Ex: pediu retorno na sexta" />
+            <button class="btn" id="activity-save" type="button">Registrar</button>
+          </div>
+        </div>
+
+        <div class="timeline" id="drawer-timeline"></div>
+        <div class="drawer-foot">
+          <button class="btn ghost" id="drawer-optout" type="button">Não contatar</button>
+          <button class="btn ghost hidden" id="drawer-retry" type="button">Tentar de novo</button>
+          <button class="btn ghost danger-text" id="drawer-delete" type="button">Excluir lead</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="backdrop hidden" id="modal-backdrop"></div>
+    <div class="modal hidden" id="new-modal" role="dialog" aria-label="Novo lead">
+      <div class="modal-head">
+        <h2>Novo lead</h2>
+        <button class="icon-btn" id="new-close" aria-label="Fechar">×</button>
+      </div>
+      <form id="new-form">
+        <label>Nome *
+          <input id="new-name" required autocomplete="off" />
+        </label>
+        <div class="form-grid">
+          <label>Telefone
+            <input id="new-phone" placeholder="(11) 99999-9999" />
+          </label>
+          <label>Categoria
+            <input id="new-category" placeholder="Ex: Restaurante" />
+          </label>
+        </div>
+        <label>Endereço
+          <input id="new-address" />
+        </label>
+        <label>Site
+          <input id="new-website" placeholder="https://" />
+        </label>
+        <div class="form-grid three">
+          <label>Status
+            <select id="new-status">
+              <option value="novo">Novo</option>
+              <option value="contatado">Contatado</option>
+              <option value="negociacao">Negociação</option>
+              <option value="ganho">Ganho</option>
+              <option value="perdido">Perdido</option>
+            </select>
+          </label>
+          <label>Valor (R$)
+            <input id="new-value" type="number" min="0" step="0.01" />
+          </label>
+          <label>Follow-up
+            <input id="new-followup" type="date" />
+          </label>
+        </div>
+        <label>Tags
+          <input id="new-tags" placeholder="separadas por vírgula" />
+        </label>
+        <label>Observações
+          <textarea id="new-notes" rows="2"></textarea>
+        </label>
+        <button class="btn primary wide" type="submit">Criar lead</button>
+      </form>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+
+    <script src="/pet.js" defer></script>
+    <script src="/tour.js" defer></script>
+    <script src="/app.js" type="module"></script>
+    <script>
+      // Troca de tema com um círculo que se abre a partir do botão (View Transitions).
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-theme-toggle]');
+        if (!button) return;
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        const apply = () => {
+          root.dataset.theme = next;
+          try { localStorage.setItem('onigiri-theme', next); } catch (e) {}
+        };
+        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || still) return apply();
+        const r = button.getBoundingClientRect();
+        root.style.setProperty('--vt-x', `${r.left + r.width / 2}px`);
+        root.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
+        document.startViewTransition(apply);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "onigiri",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Onigiri: CRM de prospecção com robô no Mac e painel online",
+  "scripts": {
+    "start": "node --no-warnings --env-file-if-exists=.env src/server.js",
+    "dev": "node --no-warnings --env-file-if-exists=.env --watch src/server.js"
+  },
+  "dependencies": {
+    "baileys": "^7.0.0-rc14",
+    "express": "^5.1.0",
+    "imapflow": "^1.7.8",
+    "mailparser": "^3.12.4",
+    "nodemailer": "^7.0.13",
+    "pino": "^10.4.0",
+    "playwright": "^1.49.0",
+    "postgres": "^3.4.9",
+    "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=22.9"
+  }
+}
